@@ -1,0 +1,27 @@
+generator client {
+    provider = "prisma-client"
+    output   = "./generated"
+}
+
+datasource db {
+    provider = "mongodb"
+}
+
+model Logins {
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    userUuid  String   @unique()
+    email     String   @unique()
+    password  String?
+    googleId  String?  @unique()
+    createdAt DateTime @default(now())
+}
+
+model OpeningDays {
+    id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+    vendorUuid         String   @unique()
+    defaultOpeningTime DateTime
+    defaultClosingTime DateTime
+    weekDays           Json
+    holiDays           Json
+    createdAt          DateTime @default(now())
+}

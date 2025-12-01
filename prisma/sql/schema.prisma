@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model cities {
+  pk_id      Int       @id @default(autoincrement())
+  name       String    @unique @db.VarChar(100)
+  state      String    @db.VarChar(100)
+  created_at DateTime  @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+  clients    clients[]
+}
+
+model clients {
+  pk_uuid              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                 @db.VarChar(150)
+  date_of_birth        DateTime               @db.Date
+  url_photo            String?                @db.VarChar(250)
+  description          String?                @db.VarChar(200)
+  created_at           DateTime               @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?              @db.Timestamp(6)
+  gender_id            Int
+  city_id              Int
+  cities               cities                 @relation(fields: [city_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_city_id")
+  genders              genders                @relation(fields: [gender_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_gender_id")
+  clients_disabilities clients_disabilities[]
+  clients_restrictions clients_restrictions[]
+  clients_tags         clients_tags[]
+}
+
+model clients_disabilities {
+  client_uuid   String       @db.Uuid
+  disability_id Int
+  created_at    DateTime     @default(now()) @db.Timestamp(6)
+  clients       clients      @relation(fields: [client_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_client_uuid")
+  disabilities  disabilities @relation(fields: [disability_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_disability_id")
+
+  @@id([client_uuid, disability_id], map: "pk_clients_disabilities")
+}
+
+model clients_restrictions {
+  client_uuid    String       @db.Uuid
+  restriction_id Int
+  created_at     DateTime     @default(now()) @db.Timestamp(6)
+  clients        clients      @relation(fields: [client_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_client_uuid")
+  restrictions   restrictions @relation(fields: [restriction_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_restriction_id")
+
+  @@id([client_uuid, restriction_id], map: "pk_clients_restrictions")
+}
+
+model clients_tags {
+  client_uuid String   @db.Uuid
+  tag_id      Int
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  clients     clients  @relation(fields: [client_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_client_uuid")
+  tags        tags     @relation(fields: [tag_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tag_id")
+
+  @@id([client_uuid, tag_id], map: "pk_clients_tags")
+}
+
+model disabilities {
+  pk_id                Int                    @id @default(autoincrement())
+  name                 String                 @unique @db.VarChar(100)
+  created_at           DateTime               @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?              @db.Timestamp(6)
+  clients_disabilities clients_disabilities[]
+}
+
+model establishment_photos {
+  pk_id       Int       @id @default(autoincrement())
+  url_photo   String    @db.VarChar(250)
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @db.Timestamp(6)
+  vendor_uuid String    @db.Uuid
+  vendors     vendors   @relation(fields: [vendor_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_vendor_uuid")
+}
+
+model genders {
+  pk_id      Int       @id @default(autoincrement())
+  name       String    @unique @db.VarChar(100)
+  created_at DateTime  @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+  clients    clients[]
+}
+
+model restrictions {
+  pk_id                Int                    @id @default(autoincrement())
+  name                 String                 @unique @db.VarChar(100)
+  created_at           DateTime               @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?              @db.Timestamp(6)
+  clients_restrictions clients_restrictions[]
+}
+
+model specialties {
+  pk_id               Int                   @id @default(autoincrement())
+  name                String                @unique @db.VarChar(100)
+  created_at          DateTime              @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?             @db.Timestamp(6)
+  vendors_specialties vendors_specialties[]
+}
+
+model tags {
+  pk_id        Int            @id @default(autoincrement())
+  name         String         @unique @db.VarChar(100)
+  created_at   DateTime       @default(now()) @db.Timestamp(6)
+  updated_at   DateTime?      @db.Timestamp(6)
+  clients_tags clients_tags[]
+  vendors_tags vendors_tags[]
+}
+
+model vendors {
+  pk_uuid              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                 @db.VarChar(150)
+  cnpj                 String                 @unique @db.VarChar(14)
+  url_photo            String?                @db.VarChar(250)
+  description          String?                @db.VarChar(200)
+  created_at           DateTime               @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?              @db.Timestamp(6)
+  establishment_photos establishment_photos[]
+  vendors_address      vendors_address[]
+  vendors_specialties  vendors_specialties[]
+  vendors_tags         vendors_tags[]
+}
+
+model vendors_address {
+  pk_id        Int       @id @default(autoincrement())
+  street       String    @db.VarChar(150)
+  number       String    @db.VarChar(5)
+  complement   String    @db.VarChar(100)
+  neighborhood String    @db.VarChar(100)
+  city         String    @db.VarChar(100)
+  state        String    @db.VarChar(100)
+  created_at   DateTime  @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @db.Timestamp(6)
+  vendor_uuid  String    @db.Uuid
+  vendors      vendors   @relation(fields: [vendor_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_vendor_uuid")
+}
+
+model vendors_specialties {
+  vendor_uuid  String      @db.Uuid
+  specialty_id Int
+  created_at   DateTime    @default(now()) @db.Timestamp(6)
+  specialties  specialties @relation(fields: [specialty_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_specialty_id")
+  vendors      vendors     @relation(fields: [vendor_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_vendor_uuid")
+
+  @@id([vendor_uuid, specialty_id], map: "pk_vendors_specialties")
+}
+
+model vendors_tags {
+  vendor_uuid String   @db.Uuid
+  tag_id      Int
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  tags        tags     @relation(fields: [tag_id], references: [pk_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tag_id")
+  vendors     vendors  @relation(fields: [vendor_uuid], references: [pk_uuid], onDelete: NoAction, onUpdate: NoAction, map: "fk_vendor_uuid")
+
+  @@id([vendor_uuid, tag_id], map: "pk_vendors_tags")
+}
